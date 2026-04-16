@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <emscripten.h>
 
-/* ─── Simple SHA-256 implementation ─── */
+/* Define SHA-256 macros */
 #define ROTRIGHT(a, b) (((a) >> (b)) | ((a) << (32 - (b))))
 #define CH(x, y, z) (((x) & (y)) ^ (~(x) & (z)))
 #define MAJ(x, y, z) (((x) & (y)) ^ ((x) & (z)) ^ ((y) & (z)))
@@ -13,6 +13,7 @@
 #define SIG0(x) (ROTRIGHT(x, 7) ^ ROTRIGHT(x, 18) ^ ((x) >> 3))
 #define SIG1(x) (ROTRIGHT(x, 17) ^ ROTRIGHT(x, 19) ^ ((x) >> 10))
 
+/* An array of the 64 K constants. It is a standard list of cube root constants used in the SHA-256 algorithm */
 static const uint32_t K256[64] = {
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
     0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -31,6 +32,7 @@ static const uint32_t K256[64] = {
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2};
 
+/* SHA-256 Struct that keeps track of the hashing progress/state (how much data has been processed and the internal state) */
 typedef struct
 {
     uint8_t data[64];
@@ -39,6 +41,7 @@ typedef struct
     uint32_t state[8];
 } SHA256_CTX;
 
+/* SHA-256 transformation function. It takes a 64-byte block of data and scrambles it into the internal state variables (a-h) using 64 rounds of mathematical operations */
 static void sha256_transform(SHA256_CTX *ctx, const uint8_t *data)
 {
     uint32_t a, b, c, d, e, f, g, h, i, j, t1, t2, m[64];
@@ -77,6 +80,7 @@ static void sha256_transform(SHA256_CTX *ctx, const uint8_t *data)
     ctx->state[7] += h;
 }
 
+/* Initialize the SHA-256 context. It resets the counters */
 static void sha256_init(SHA256_CTX *ctx)
 {
     ctx->datalen = 0;
@@ -91,6 +95,7 @@ static void sha256_init(SHA256_CTX *ctx)
     ctx->state[7] = 0x5be0cd19;
 }
 
+/* Feeds the message into the engine block by block */
 static void sha256_update(SHA256_CTX *ctx, const uint8_t *data, size_t len)
 {
     for (size_t i = 0; i < len; ++i)
@@ -105,6 +110,7 @@ static void sha256_update(SHA256_CTX *ctx, const uint8_t *data, size_t len)
     }
 }
 
+/* Finalizes the hash computation and stores the result in the provided buffer by adding padding to make the length a multiple of 512 bits and produces the final 32-byte binary hash */
 static void sha256_final(SHA256_CTX *ctx, uint8_t *hash)
 {
     uint32_t i = ctx->datalen;
@@ -145,7 +151,7 @@ static void sha256_final(SHA256_CTX *ctx, uint8_t *hash)
     }
 }
 
-/* ─── XOR-based stream cipher (keyed) ─── */
+/* XOR-based stream cipher. It is a symmetric stream cipher that takes each byte of the message and performs a bitwise XOR operation with a byte from the secret key. If the key is shorter than the message, it wraps around using the modulo operator */
 static void xor_crypt(const uint8_t *in, uint8_t *out, size_t len, const char *key)
 {
     size_t klen = strlen(key);
@@ -153,9 +159,8 @@ static void xor_crypt(const uint8_t *in, uint8_t *out, size_t len, const char *k
         out[i] = in[i] ^ (uint8_t)key[i % klen];
 }
 
-/* ─── Exported functions ─── */
-
-// Hash a UTF-8 string; return 64-char hex string (static buffer)
+/* Exported functions */
+/* A wrapper that takes a readable string, runs the SHA-256 engine and converts the binary result into a 64-character hexadecimal string */
 EMSCRIPTEN_KEEPALIVE
 const char *hash_message(const char *msg)
 {
@@ -171,8 +176,7 @@ const char *hash_message(const char *msg)
     return hexout;
 }
 
-// Encrypt: plaintext = msg + "||" + hash_hex  (XOR cipher, key-derived)
-// Returns base64-encoded ciphertext in a malloc'd buffer; caller must free
+/* It hashes the message first, creates a packet (Message || Hash), performs XOR encryption on the packet and converts the scrambled binary into Base64 text so it can be displayed in the browser */
 EMSCRIPTEN_KEEPALIVE
 char *encrypt_message(const char *msg, const char *key)
 {
@@ -223,7 +227,7 @@ char *encrypt_message(const char *msg, const char *key)
     return b64; // JS must call free_ptr() on this
 }
 
-// Decrypt; returns "msg||hash_hex" or "ERROR" on failure
+/* It reverses the Base64 encoding back into binary, XOR-decrypts the message using the secret key and returns the packet (Message || Hash) */
 EMSCRIPTEN_KEEPALIVE
 char *decrypt_message(const char *b64, const char *key)
 {

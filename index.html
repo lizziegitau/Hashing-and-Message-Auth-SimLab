@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Hash & Message Authentication Lab</title>
 <style>
+  /* Google Fonts import */
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
 
+  /* Define the color scheme using CSS variables */
   :root {
     --bg: #0a0e17;
     --panel: #0f1625;
@@ -21,6 +23,7 @@
     --gold: #ffd700;
   }
 
+  /* General Styling for the layout of the simlab */
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -57,7 +60,7 @@
     letter-spacing: 0.2em;
   }
 
-  /* ── DIAGRAM ── */
+  /* Configuration (a) of Hashing and Message Auth Diagram Styles */
   .diagram-wrap {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -78,7 +81,7 @@
 
   svg.diagram { display: block; min-width: 620px; width: 100%; }
 
-  /* ── LAYOUT ── */
+  /* Lab Grid Layout Styles */
   .lab-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -130,7 +133,7 @@
 
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-  /* ── FORM ELEMENTS ── */
+  /* Form Elements Styles */
   label {
     display: block;
     font-size: 0.72rem;
@@ -159,6 +162,22 @@
 
   input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
 
+    input[type="password"], textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  input[type="password"]:focus, textarea:focus { border-color: var(--accent); }
+
   .output-box {
     background: rgba(0,0,0,0.5);
     border: 1px solid var(--border);
@@ -178,7 +197,7 @@
   .output-box.orange { color: var(--accent2); border-color: rgba(255,107,53,0.3); }
   .output-box.empty  { color: var(--dim); font-style: italic; }
 
-  /* ── BUTTONS ── */
+  /* Simlab Button Styles */
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
   button {
@@ -237,7 +256,7 @@
   }
   .btn-reset:hover { background: rgba(255,34,68,0.18); box-shadow: 0 0 16px rgba(255,34,68,0.3); }
 
-  /* ── TRANSMISSION PANEL ── */
+  /* Transmission Panel Styles */
   .tx-panel {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -276,7 +295,7 @@
   }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
 
-  /* ── RESULT BANNER ── */
+  /* Result Banner Styles */
   .result-banner {
     border-radius: 6px;
     padding: 18px 24px;
@@ -307,7 +326,7 @@
     box-shadow: 0 0 24px rgba(255,34,68,0.2);
   }
 
-  /* ── STEP BADGES ── */
+  /* Step Badge Styles */
   .step-badge {
     display: inline-flex;
     align-items: center;
@@ -325,7 +344,7 @@
   .step-row { display: flex; align-items: flex-start; gap: 0; margin-top: 14px; flex-direction: column; }
   .step-header { display: flex; align-items: center; margin-bottom: 5px; }
 
-  /* ── HASH COMPARE ── */
+  /* Hash Comparison Grid Styles */
   .compare-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -341,12 +360,12 @@
     margin-bottom: 4px;
   }
 
-  /* ── SCROLLBAR ── */
+  /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-  /* ── LOADING OVERLAY ── */
+  /* Loading Overlay Styles */
   #wasm-loading {
     position: fixed; inset: 0;
     background: var(--bg);
@@ -381,6 +400,7 @@
 </head>
 <body>
 
+  <!-- Loading Spinner -->
 <div id="wasm-loading">
   <div class="spin"></div>
   <p>Initialising crypto engine…</p>
@@ -391,6 +411,7 @@
 
 <div class="diagram-wrap">
   <div class="diagram-label">▸ Configuration (a) — Message Authentication with Encryption</div>
+  <!-- Display the SVG diagram of Configuration (a) -->
   <svg class="diagram" viewBox="0 0 700 90" xmlns="http://www.w3.org/2000/svg"
         font-family="Share Tech Mono, monospace" font-size="11">
     <rect x="10" y="5" width="285" height="80" rx="4" fill="none" stroke="#1e3a5f" stroke-dasharray="4,3"/>
@@ -448,77 +469,101 @@
   <strong>ℹ Running in pure-JS fallback mode.</strong>
 </div>
 
+<!-- Hash Comparison Results Banner -->
 <div class="result-banner" id="result-banner"></div>
 
+<!-- Lab Grid -->
 <div class="lab-grid">
+  <!-- Sender's Panel -->
   <div class="panel source">
     <div class="panel-title"><span class="dot"></span> Source A — Sender</div>
+    <!-- Input for the sender's message -->
     <div class="step-row">
       <div class="step-header"><span class="step-badge">1</span><label>Your Message (M)</label></div>
       <textarea id="src-msg" rows="3" placeholder="Type your secret message..."></textarea>
     </div>
+    <!-- Where the hash of the message is displayed after hashing using SHA-256 -->
     <div class="step-row">
       <div class="step-header"><span class="step-badge">2</span><label>Hash H(M) — SHA-256</label></div>
       <div class="output-box empty" id="src-hash">— not computed —</div>
     </div>
+    <!-- Button to trigger hashing -->
     <div class="btn-row"><button class="btn-blue" onclick="doHash()">▶ Hash Message</button></div>
+    <!-- Input for the encryption key -->
     <div class="step-row">
       <div class="step-header"><span class="step-badge">3</span><label>Encryption Key (K)</label></div>
-      <input type="text" id="src-key" placeholder="Enter key..."/>
+      <input type="password" id="src-key" placeholder="Enter key..."/>
     </div>
+    <!-- Textbox that displays the ciphertext after encryption -->
     <div style="margin-top:8px">
       <label>Ciphertext E(K, [M ‖ H(M)])</label>
       <div class="output-box orange empty" id="src-cipher">— not encrypted —</div>
     </div>
+    <!-- Button to trigger encryption and sending of the message and hash to the receiver -->
     <div class="btn-row"><button class="btn-orange" onclick="doEncrypt()">▶ Encrypt &amp; Send</button></div>
   </div>
 
+  <!-- Receiver's Panel -->
   <div class="panel dest">
     <div class="panel-title"><span class="dot"></span> Destination B — Receiver</div>
+    <!-- Input for the received ciphertext. . The user can manually edit it to simulate a Man-in-the-Middle attack -->
     <div class="step-row">
-      <div class="step-header"><span class="step-badge">4</span><label>Received Ciphertext (TAMPER-ABLE)</label></div>
+      <div class="step-header"><span class="step-badge">4</span><label>Received Ciphertext</label></div>
       <textarea class="output-box orange" id="dst-cipher" rows="2" placeholder="Waiting for transmission..."></textarea>
     </div>
+    <!-- Input for the decryption key -->
     <div class="step-row">
       <div class="step-header"><span class="step-badge">5</span><label>Decryption Key (K)</label></div>
-      <input type="text" id="dst-key" placeholder="Enter key..."/>
+      <input type="password" id="dst-key" placeholder="Enter key..."/>
     </div>
+    <!-- Button to trigger decryption using the entered key -->
     <div class="btn-row"><button class="btn-green" onclick="doDecrypt()">▶ Decrypt</button></div>
+    <!-- Display the extracted message after decryption -->
     <div class="step-row">
       <div class="step-header"><span class="step-badge">6</span><label>Extracted Message (M')</label></div>
       <div class="output-box green empty" id="dst-msg">— not decrypted —</div>
     </div>
+    <!-- Hash Comparison Grid. . The user can manually edit it to simulate a Man-in-the-Middle attack -->
     <div class="step-row">
-      <div class="step-header"><span class="step-badge">7</span><label>Hash Comparison (TAMPER-ABLE)</label></div>
+      <div class="step-header"><span class="step-badge">7</span><label>Hash Comparison</label></div>
     </div>
     <div class="compare-grid">
+      <!-- Holds the received hash -->
       <div>
         <div class="clabel">Received H(M)</div>
         <input type="text" class="output-box" id="dst-recv-hash" style="font-size:0.62rem" placeholder="—">
       </div>
+      <!-- Holds the computed hash -->
       <div>
         <div class="clabel">Computed H(M')</div>
         <div class="output-box green empty" id="dst-comp-hash" style="font-size:0.62rem">—</div>
       </div>
     </div>
+    <!-- Button to trigger hash comparison -->
     <div class="btn-row"><button class="btn-green" onclick="doCompare()">▶ Hash M' &amp; Compare</button></div>
   </div>
 </div>
 
+<!-- Transmission Panel -->
 <div class="tx-panel" id="tx-panel" style="display:none">
   <div class="tx-label">📡 Channel</div>
   <div class="tx-arrow">→→→</div>
   <div class="tx-data" id="tx-data">…</div>
 </div>
 
+<!-- Button to reset the simlab state -->
 <div style="text-align:center"><button class="btn-reset" onclick="doReset()">⟳ Reset Lab</button></div>
 
+<!-- JavaScript -->
 <script>
 let hashFn, encryptFn, decryptFn;
+/* Define a shortcut that replaces document.getElementById to make the code cleaner*/
 const $ = id => document.getElementById(id);
 
+/* A helper function that updates the HTML textboxes */
 function setBox(id, text, cls = '') {
   const el = $(id);
+  /* Check if the element is an input or textarea */
   const isInput = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
   if (isInput) {
     el.value = text;
@@ -528,16 +573,20 @@ function setBox(id, text, cls = '') {
   el.className = (isInput ? 'output-box ' : 'output-box') + (cls ? ' ' + cls : '') + (text ? '' : ' empty');
 }
 
+/* Fallback functions for if the WASM doesn't load */
+/* A helper function that computes the SHA-256 hash of a string using the SubtleCrypto API */
 async function sha256js(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+/* Implements the symmetric encryption/decryption using XOR by looping through each byte of the message and flipping bits using the secret key */
 function xorCrypt(bytes, key) {
   const kBytes = new TextEncoder().encode(key);
   return bytes.map((b, i) => b ^ kBytes[i % kBytes.length]);
 }
 
+/* Converts binary scrambled data to readable text (Base64) */
 function toBase64(bytes) {
   let bin = '';
   bytes.forEach(b => bin += String.fromCharCode(b));
@@ -551,6 +600,7 @@ function fromBase64(b64) {
   } catch(e) { return null; }
 }
 
+/* Fallback function for encryption if WASM is not available */
 async function encryptJs(msg, key) {
   const hash = await sha256js(msg);
   const plain = new TextEncoder().encode(msg + '||' + hash);
@@ -558,6 +608,7 @@ async function encryptJs(msg, key) {
   return toBase64(cipher);
 }
 
+/* Fallback function for decryption if WASM is not available */
 async function decryptJs(b64, key) {
   const ct = fromBase64(b64);
   if(!ct) return "ERROR";
@@ -565,6 +616,7 @@ async function decryptJs(b64, key) {
   return new TextDecoder().decode(new Uint8Array(pt));
 }
 
+/* Initialize the cryptographic functions */
 async function initCrypto() {
   let wasmOk = false;
   try {
@@ -609,6 +661,7 @@ async function initCrypto() {
 
 initCrypto();
 
+/* Takes the message, runs it through the SHA-256 function and puts the result in the hash text box */
 async function doHash() {
   const msg = $('src-msg').value.trim();
   if (!msg) { alert('Please type a message first.'); return; }
@@ -616,6 +669,7 @@ async function doHash() {
   setBox('src-hash', h);
 }
 
+/* Grabs the message and the key, encrypts the message, displays the ciphertext and sends the data to the receiver */
 async function doEncrypt() {
   const msg = $('src-msg').value.trim();
   const key = $('src-key').value;
@@ -629,6 +683,7 @@ async function doEncrypt() {
   setBox('dst-cipher', cipher, 'orange');
 }
 
+/* Grabs the ciphertext and the key, decrypts the message and displays the plaintext */
 async function doDecrypt() {
   const cipher = $('dst-cipher').value.trim();
   const key = $('dst-key').value;
@@ -639,6 +694,7 @@ async function doDecrypt() {
     setBox('dst-msg', '⚠ Decryption failed — data corrupt or wrong key', 'orange');
     return;
   }
+  /* Extract the original message and the received hash */
   const extractedMsg = plain.slice(0, sep);
   const extractedHash = plain.slice(sep + 2);
   setBox('dst-msg', extractedMsg, 'green');
@@ -646,12 +702,14 @@ async function doDecrypt() {
   $('dst-msg').dataset.msg = extractedMsg;
 }
 
+/* Compares the computed hash with the received hash */
 async function doCompare() {
   const msg = $('dst-msg').dataset.msg;
   const recvHash = $('dst-recv-hash').value.trim();
   if (!msg) { alert('Decrypt first.'); return; }
   const computedHash = await Promise.resolve(hashFn(msg));
   setBox('dst-comp-hash', computedHash, 'green');
+  /* If the hashes match, the message is safe. If not, it triggers the red "Tampering Detected" banner */
   const banner = $('result-banner');
   if (computedHash === recvHash) {
     banner.textContent = '✔ Hashes Match — Message is Authentic';
@@ -663,6 +721,7 @@ async function doCompare() {
   banner.scrollIntoView({ behavior: 'smooth' });
 }
 
+/* A function to reset the simlab's state */
 function doReset() {
   location.reload();
 }
